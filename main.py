@@ -1,11 +1,12 @@
 import random
 import string
+from contextlib import asynccontextmanager
+from typing import List, Optional
 from fastapi import FastAPI, Depends, HTTPException, status
 from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy.orm import Session
-from typing import List, Optional
 
-from .database import get_db, engine, Base
+from .database import get_db
 from .models import Reservation, MenuItem, ContactMessage
 from .schemas import (
     ReservationCreate,
@@ -17,11 +18,18 @@ from .schemas import (
 )
 from .seed import init_and_seed_db
 
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    # Initialize and seed database on startup
+    init_and_seed_db()
+    yield
+
 # Initialize FastAPI App
 app = FastAPI(
     title="La Gabbia Restaurant API",
     description="Fine Dining Italian Restaurant Backend API for Reservations, Menu & Contact",
-    version="1.0.0"
+    version="1.0.0",
+    lifespan=lifespan
 )
 
 # Enable CORS for React Frontend
@@ -32,11 +40,6 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
-
-# Initialize database on startup
-@app.on_event("startup")
-def on_startup():
-    init_and_seed_db()
 
 def generate_booking_code():
     chars = string.ascii_uppercase + string.digits

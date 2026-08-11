@@ -1,4 +1,4 @@
-import datetime
+from datetime import datetime, timezone
 from sqlalchemy import Column, Integer, String, Text, DateTime, Boolean
 from .database import Base
 
@@ -16,7 +16,7 @@ class Reservation(Base):
     area = Column(String(50), default="main")  # main, arch, chefs, terrace
     notes = Column(Text, nullable=True)
     status = Column(String(20), default="pending")  # pending, confirmed, cancelled, seated
-    created_at = Column(DateTime, default=datetime.datetime.utcnow)
+    created_at = Column(DateTime, default=lambda: datetime.now(timezone.utc))
 
 class MenuItem(Base):
     __tablename__ = "menu_items"
@@ -42,4 +42,4 @@ class ContactMessage(Base):
     phone = Column(String(30), nullable=True)
     email = Column(String(100), nullable=True)
     message = Column(Text, nullable=False)
-    created_at = Column(DateTime, default=datetime.datetime.utcnow)
+    created_at = Column(DateTime, default=lambda: datetime.now(timezone.utc))

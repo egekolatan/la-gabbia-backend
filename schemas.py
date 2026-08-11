@@ -1,6 +1,6 @@
-from pydantic import BaseModel, Field
-from typing import Optional, List
-import datetime
+from pydantic import BaseModel, Field, ConfigDict
+from typing import Optional
+from datetime import datetime
 
 class ReservationCreate(BaseModel):
     name: str = Field(..., min_length=2, example="Mario Rossi")
@@ -24,10 +24,9 @@ class ReservationResponse(BaseModel):
     area: str
     notes: Optional[str]
     status: str
-    created_at: datetime.datetime
+    created_at: datetime
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 class ReservationStatusUpdate(BaseModel):
     status: str = Field(..., example="confirmed")
@@ -46,8 +45,7 @@ class MenuItemResponse(BaseModel):
     wine_pairing: Optional[str]
     is_active: bool
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 class ContactMessageCreate(BaseModel):
     name: str = Field(..., min_length=2)
